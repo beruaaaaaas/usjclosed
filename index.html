@@ -50,7 +50,6 @@ button{font:inherit;color:inherit;background:none;border:none;cursor:pointer}
   .gogai,.lead,.box,.clip-wrap,.article{transform:none!important}
 }
 
-/* ===== 題字（マストヘッド） ===== */
 .masthead{padding:18px 0 0;text-align:center}
 .masthead .dateline{display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;
   font-family:var(--mono);font-size:11.5px;letter-spacing:.14em;color:var(--muted);
@@ -72,7 +71,6 @@ button{font:inherit;color:inherit;background:none;border:none;cursor:pointer}
 .gogai b{font-size:1.25em;letter-spacing:.3em;margin-right:14px}
 .gogai:hover{background:#a03215}
 
-/* ===== 紙面ナビ（スクロールで貼り付く） ===== */
 .paper-nav{position:sticky;top:0;z-index:20;background:var(--paper);
   border-bottom:2px solid var(--line);margin-top:14px}
 .paper-nav .inner{display:flex;align-items:center;gap:22px;flex-wrap:wrap;padding:9px 2px}
@@ -86,7 +84,6 @@ button{font:inherit;color:inherit;background:none;border:none;cursor:pointer}
 .view-toggle button.on{color:var(--ink);font-weight:700;border-bottom-color:var(--accent)}
 .view-toggle button:hover{color:var(--accent)}
 
-/* ===== 一面：トップ記事＋囲み ===== */
 .front{display:grid;grid-template-columns:2fr 1fr;gap:36px;margin-top:38px;align-items:start}
 .lead{position:relative;z-index:0;padding:30px 32px 32px;transform:rotate(-.22deg);
   background-color:var(--sheet);background-image:var(--noise-soft),
@@ -119,7 +116,6 @@ button{font:inherit;color:inherit;background:none;border:none;cursor:pointer}
 .box .stat .n{font-family:var(--mono);font-size:30px;font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums}
 .box .stat .n small{font-size:12px;color:var(--accent);margin-left:3px}
 
-/* ===== 面（年代セクション） ===== */
 .sections{margin-top:52px;border-top:3px solid var(--line);padding-top:8px}
 .sections .sec-label{font-family:var(--mono);font-size:11.5px;letter-spacing:.22em;color:var(--muted);margin:10px 0 4px}
 .decade-tabs{display:grid;grid-template-columns:repeat(4,1fr)}
@@ -133,7 +129,6 @@ button{font:inherit;color:inherit;background:none;border:none;cursor:pointer}
 .decade-tab.on .ct{color:var(--line-faint)}
 .decade-tab.on:hover .yr{color:var(--paper)}
 
-/* ===== 特集面（横スワイプ） ===== */
 .feature{margin-top:56px}
 .section-head{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;
   border-bottom:2px solid var(--line);padding-bottom:12px}
@@ -168,7 +163,6 @@ button{font:inherit;color:inherit;background:none;border:none;cursor:pointer}
 .mini-card .meta .big{font-family:var(--mono);color:var(--ink);font-size:15px;font-weight:700}
 .swipe-note{font-size:11.5px;color:var(--faint);letter-spacing:.08em}
 
-/* ===== 索引欄（検索・絞り込み） ===== */
 .index-sec{margin-top:60px}
 .search{margin-top:24px;border:2px solid var(--line);display:flex;align-items:stretch;
   background-color:var(--sheet);background-image:var(--noise-soft);background-blend-mode:multiply}
@@ -190,7 +184,6 @@ button{font:inherit;color:inherit;background:none;border:none;cursor:pointer}
 .sort select{font:inherit;font-size:13px;color:var(--ink);background:var(--sheet);
   border:1.5px solid var(--line);border-radius:0;padding:7px 10px;outline:none}
 
-/* ===== 紙面表示：記事グリッド ===== */
 .paper-view{display:grid;grid-template-columns:1fr 1fr;gap:30px 34px;margin-top:18px;align-items:start}
 .article{position:relative;z-index:0;padding:26px 26px 28px;transition:transform .3s ease;
   background-color:var(--sheet);background-image:var(--noise-soft),
@@ -216,7 +209,6 @@ button{font:inherit;color:inherit;background:none;border:none;cursor:pointer}
 .article .toggle-label .chev{display:inline-block;transition:transform .25s}
 .article.open .toggle-label .chev{transform:rotate(180deg)}
 
-/* ===== リスト表示：素直な一覧 ===== */
 .list-view{margin-top:10px;border-top:2.5px solid var(--line)}
 .list-row{border-bottom:1px solid var(--line-soft)}
 .list-head{width:100%;display:grid;grid-template-columns:76px 1fr auto 26px;gap:6px 18px;
@@ -233,7 +225,6 @@ button{font:inherit;color:inherit;background:none;border:none;cursor:pointer}
 .list-row.open .list-chev{transform:rotate(180deg)}
 .list-row.open{background:var(--sheet)}
 
-/* ===== 詳細（両表示共通） ===== */
 .detail{display:none;padding:6px 2px 8px}
 .open .detail{display:block}
 .detail-meta{display:grid;grid-template-columns:repeat(4,1fr);gap:0;
@@ -263,7 +254,6 @@ footer::before{content:"";position:absolute;top:0;left:0;right:0;height:7px;back
   clip-path:polygon(0 0,100% 0,100% 2px,97% 6px,94% 2px,90% 7px,86% 3px,82% 6px,78% 2px,74% 7px,70% 3px,66% 6px,62% 2px,58% 7px,54% 3px,50% 6px,46% 2px,42% 7px,38% 3px,34% 6px,30% 2px,26% 7px,22% 3px,18% 6px,14% 2px,10% 7px,6% 3px,3% 6px,0 2px)}
 footer .f-title{font-family:var(--mincho);font-weight:700;letter-spacing:.2em;color:var(--ink)}
 
-/* ===== リスト表示：ページ全体の実務モード ===== */
 .decade-compact{display:none}
 body.list-mode .front,body.list-mode .feature,body.list-mode .sections{display:none}
 body.list-mode .masthead{padding-top:10px}
@@ -419,8 +409,6 @@ body.list-mode footer{margin-top:44px}
 
 <script src="data.js"></script>
 <script>
-/* data.js を読み込めない環境（単体プレビュー等）向けの内蔵スナップショット。
-   data.js が読み込めた場合はそちらが優先されます。 */
 if(!Array.isArray(window.USJ_DATA)){ window.USJ_DATA_FALLBACK = true; window.USJ_DATA = [
   {
     "id": "sesame-street-fun-world",
@@ -654,6 +642,160 @@ if(!Array.isArray(window.USJ_DATA)){ window.USJ_DATA_FALLBACK = true; window.USJ
     "linkLabel": "Wikipediaで見る",
     "overview": "「これまでの常識を覆す完全次世代パレード」として、ハリウッドの大ヒット映画4作品（ハリー・ポッター、トランスフォーマー、ジュラシック・ワールド、ミニオンズ）の世界が集結。全長約600mの壁面に投影されるプロジェクション・マッピングと最大8m超の大型フロート、映画音楽、エンターテイナーが連動し、「自分の周りの景色すべてが絶えず激変し続ける空間に360度丸ごと包み込まれるパレード。",
     "subs": []
+  },
+  {
+    "id": "stage22",
+    "name": "ステージ22",
+    "area": "ハリウッド・エリア",
+    "openDate": "2001-03-31",
+    "closeDate": "2002-08-31",
+    "linkUrl": "https://ja.wikipedia.org/wiki/ステージ22",
+    "linkLabel": "Wikipediaで見る",
+    "overview": "開業当初にあった、映画『フリントストーン』で使用されたセットや小道具、衣装などを展示するウォークスルー型アトラクション。映画制作の舞台裏を紹介する施設の一つだった。常設展示としての営業は約1年5か月で終了し、USJで最初にクローズしたアトラクションとなった。建物はその後、期間限定アトラクションやイベントの会場として使われた。",
+    "subs": []
+  },
+  {
+    "id": "motion-picture-magic",
+    "name": "ユニバーサル・スタジオ・モーション・ピクチャー・マジック",
+    "area": "ハリウッド・エリア",
+    "openDate": "2001-03-31",
+    "closeDate": "2002-11-04",
+    "linkUrl": "https://ja.wikipedia.org/wiki/ユニバーサル・スタジオ・モーション・ピクチャー・マジック",
+    "linkLabel": "Wikipediaで見る",
+    "overview": "スティーヴン・スピルバーグが映画の歴史や魅力を紹介する、3面スクリーンを使用したシアター・ショー。開業当初の映画制作の舞台裏をテーマとする施設の一つだった。終了後はシネマ4-Dシアターへ改装され、シュレックやセサミストリートの4-D作品が上映されるようになった。",
+    "subs": []
+  },
+  {
+    "id": "hollywood-premiere-parade",
+    "name": "ハリウッド・プレミア・パレード",
+    "area": "ハリウッド・エリア",
+    "openDate": "2002-04-27",
+    "closeDate": "2004-08-31",
+    "linkUrl": "https://ja.wikipedia.org/wiki/ハリウッド・プレミア・パレード",
+    "linkLabel": "Wikipediaで見る",
+    "overview": "開業1周年を記念して導入された、USJ初の本格的なデイパレード。ユニバーサル映画をモチーフにしたフロートにキャラクターやダンサーが乗り込み、パフォーマンスを披露した。セサミストリートの仲間たちがUSJに初登場したパレードでもあった。",
+    "subs": []
+  },
+  {
+    "id": "monster-makeup",
+    "name": "モンスター・メーキャップ",
+    "area": "ハリウッド・エリア",
+    "openDate": "2001-03-31",
+    "closeDate": "2004-08-31",
+    "linkUrl": "https://ja.wikipedia.org/wiki/モンスター・メーキャップ",
+    "linkLabel": "Wikipediaで見る",
+    "overview": "ハリウッド映画における特殊メイクの技術や歴史、SFXを実演を交えながら紹介するショー・アトラクション。開業当初の映画制作の舞台裏をテーマとする施設の一つだった。終了後、劇場は多目的施設を経てイルミネーション・シアターとなり、「シング・オン・ツアー」が上演されるようになった。",
+    "subs": []
+  },
+  {
+    "id": "hollywood-magic",
+    "name": "ハリウッド・マジック",
+    "area": "ラグーン",
+    "openDate": "2001-03-31",
+    "closeDate": "2005-10-23",
+    "linkUrl": "https://ja.wikipedia.org/wiki/ハリウッド・マジック",
+    "linkLabel": "Wikipediaで見る",
+    "overview": "パーク中央のラグーンを舞台にした初代ナイトタイム・ラグーンショー。花火などのパイロテクニクス、レーザー、噴水、照明、音楽とライブ・パフォーマンスを組み合わせ、ハリウッド映画の世界を表現した。ラグーンに浮かぶ3つの水上ステージで上演され、開業初期の夜を代表するエンターテイメントだった。",
+    "subs": []
+  },
+  {
+    "id": "snoopy-action-stage",
+    "name": "スヌーピー・アクション・ステージ",
+    "area": "ウエスタンエリア（現ワンダーランド）",
+    "openDate": "2005-03-19",
+    "closeDate": "2006-01-09",
+    "linkUrl": "https://ja.wikipedia.org/wiki/ユニバーサル・スタジオ・ジャパンのアトラクション#スヌーピー・アクション・ステージ",
+    "linkLabel": "Wikipediaで見る",
+    "overview": "スヌーピーたちが西部劇映画を撮影するという設定のシアター・ショー。観客が手拍子や足踏みで参加する演出が取り入れられていた。ウエスタン・エリアのスタントショーの後継として約10か月上演され、終了後はランド・オブ・オズの「ウィケッド」の劇場に転用された。",
+    "subs": []
+  },
+  {
+    "id": "happy-harmony-celebration",
+    "name": "ハッピー・ハーモニー・セレブレーション",
+    "area": "ハリウッド／ニューヨーク・エリア",
+    "openDate": "2005-04-14",
+    "closeDate": "2008-06-29",
+    "linkUrl": "https://ja.wikipedia.org/wiki/ハッピー・ハーモニー・セレブレーション",
+    "linkLabel": "Wikipediaで見る",
+    "overview": "スヌーピー、エルモ、シュレック、ハローキティなど人気キャラクターが勢ぞろいするパレード・ショー。キャラクターを乗せた複数のフロートが登場し、ダンサーとともに音楽に合わせてパフォーマンスを展開した。5周年スペシャルや「ドリーム・オブ・フレンズ」へ内容を更新しながら約3年間開催された。",
+    "subs": []
+  },
+  {
+    "id": "fantastic-world",
+    "name": "ファンタスティック・ワールド",
+    "area": "ハリウッド・エリア",
+    "openDate": "2008-03-18",
+    "closeDate": "2008-12-26",
+    "linkUrl": "https://ja.wikipedia.org/wiki/ファンタスティック・ワールド",
+    "linkLabel": "Wikipediaで見る",
+    "overview": "開業7周年を記念して導入された屋外型ミュージカル・ファンタジー。2匹のホワイトタイガーの子供が「命の種」の意味を理解していく冒険を、高さ約13メートルの巨大な可動式ステージと約60人のパフォーマーによる歌、ダンス、空中ブランコなどで描いた。開幕から約9か月で上演を休止し、そのまま再開されることはなかった。",
+    "subs": []
+  },
+  {
+    "id": "peter-pans-neverland",
+    "name": "ピーターパンのネバーランド",
+    "area": "ラグーン",
+    "openDate": "2006-04-20",
+    "closeDate": "2010-10-31",
+    "linkUrl": "https://ja.wikipedia.org/wiki/ピーターパンのネバーランド",
+    "linkLabel": "Wikipediaで見る",
+    "overview": "パーク中央のラグーンで上演された屋外型ミュージカル・ラグーンショー。開業5周年を記念して導入され、ピーターパンが空を飛ぶ演出が見どころだった。当初は夜のショーとして、2009年からは日中のショーとして上演された。",
+    "subs": []
+  },
+  {
+    "id": "toto-and-friends",
+    "name": "トト&フレンズ",
+    "area": "ランド・オブ・オズ（現ワンダーランド）",
+    "openDate": "2006-07-12",
+    "closeDate": "2011-02-15",
+    "linkUrl": "https://ja.wikipedia.org/wiki/トト%26フレンズ",
+    "linkLabel": "Wikipediaで見る",
+    "overview": "『オズの魔法使い』のドロシーやカカシと、訓練された動物たちによるパフォーマンスを組み合わせたアニマルショー。ランド・オブ・オズの開業と同時に上演を開始し、エリア最終日まで公演された。アニマル・アクターズ・ステージの施設を活用した後継ショーだった。",
+    "subs": []
+  },
+  {
+    "id": "pigpens-prop-plaza",
+    "name": "ピッグペンのプロップ・プラザ",
+    "area": "ユニバーサル・ワンダーランド",
+    "openDate": "2001-03-31",
+    "closeDate": "2011-10-05",
+    "linkUrl": "https://ja.wikipedia.org/wiki/ユニバーサル・スタジオ・ジャパンのアトラクション#ピッグペンのプロップ・プラザ",
+    "linkLabel": "Wikipediaで見る",
+    "overview": "スヌーピー・スタジオにあった子ども向けプレイランド。クレヨンや野球用グローブとボール、数字を押すと音が鳴る電話機など、巨大化した遊具やオブジェが設置されていた。ユニバーサル・ワンダーランドへのリニューアルに伴い終了し、跡地はエリア・エントランスとなった。",
+    "subs": []
+  },
+  {
+    "id": "abbys-magical-garden",
+    "name": "アビーのマジカル・ガーデン",
+    "area": "ユニバーサル・ワンダーランド",
+    "openDate": "2012-03-16",
+    "closeDate": "2014-11-04",
+    "linkUrl": "https://ja.wikipedia.org/wiki/ユニバーサル・スタジオ・ジャパンのアトラクション#アビーのマジカル・ガーデン",
+    "linkLabel": "Wikipediaで見る",
+    "overview": "アビー・カダビーの魔法によって誕生した庭をテーマとした屋外型プレイランド。ハチをモチーフにした遊具や、野菜・果物を模したオブジェなどが設置されていた。エリアのリニューアルに伴い終了し、跡地には「モッピーのバルーン・トリップ」が開業した。",
+    "subs": []
+  },
+  {
+    "id": "big-birds-climbing-nest",
+    "name": "ビッグバードのクライミング・ネスト",
+    "area": "ユニバーサル・ワンダーランド",
+    "openDate": "2012-03-16",
+    "closeDate": "2014-11-04",
+    "linkUrl": "https://ja.wikipedia.org/wiki/ユニバーサル・スタジオ・ジャパンのアトラクション#ビッグバードのクライミング・ネスト",
+    "linkLabel": "Wikipediaで見る",
+    "overview": "ビッグバードの巣を題材としたプレイランド。子どもたちが登って遊べるクライミング型の遊具が中心だった。エリアのリニューアルに伴い終了し、跡地には「エルモのゴーゴー・スケートボード」が開業した。",
+    "subs": []
+  },
+  {
+    "id": "magical-starlight-parade",
+    "name": "マジカル・スターライト・パレード",
+    "area": "ハリウッド／ニューヨーク・エリア",
+    "openDate": "2009-03-05",
+    "closeDate": "2016-06-26",
+    "linkUrl": "https://ja.wikipedia.org/wiki/マジカル・スターライト・パレード",
+    "linkLabel": "Wikipediaで見る",
+    "overview": "開業8周年を記念して導入された、USJ初のナイトパレード。セサミストリートのキャラクターによる先導に続き、『不思議の国のアリス』『アラビアン・ナイト』『シンデレラ』などを題材とした、イルミネーションで装飾されたフロートが登場した。約7年3か月にわたり夜のパークを彩った。",
+    "subs": []
   }
 ]; }
 </script>
@@ -718,7 +860,6 @@ function decadeOf(d){
   return isNaN(y) ? null : Math.floor(y/10)*10;
 }
 
-/* ===== 状態（URLクエリ優先、表示モードはlocalStorageも参照） ===== */
 var params = new URLSearchParams(location.search);
 var savedView = null;
 try{ savedView = localStorage.getItem("usjclosed-view"); }catch(e){}
@@ -751,10 +892,9 @@ function syncURL(){
   var qs = p.toString();
   try{
     history.replaceState(null, "", location.pathname + (qs ? "?" + qs : "") + location.hash);
-  }catch(e){ /* プレビュー環境などURLを書き換えられない場合は無視して描画を続ける */ }
+  }catch(e){}
 }
 
-/* ===== 題字まわり：発行日・号数・号外 ===== */
 function buildMasthead(){
   document.getElementById("issue-date").textContent =
     today.getFullYear() + "年" + (today.getMonth()+1) + "月" + today.getDate() + "日（" +
@@ -781,7 +921,6 @@ function buildMasthead(){
   });
 }
 
-/* ===== 一面トップ記事＋囲み統計 ===== */
 function buildFront(){
   var past = DATA.filter(function(d){ var n = daysSince(d.closeDate); return n !== null && n >= 0; })
     .sort(function(a,b){ return String(b.closeDate).localeCompare(String(a.closeDate)); });
@@ -824,7 +963,6 @@ function buildFront(){
   }).join("");
 }
 
-/* ===== 年代の面タブ ===== */
 function buildDecadeTabs(){
   var tabs = [{key:"all", label:"全年代", sub:"すべての面"}].concat(decades.map(function(k){
     return {key:String(k), label:k + "年代", sub:k + "年代面"};
@@ -848,7 +986,6 @@ function buildDecadeTabs(){
     }).join("");
 }
 
-/* ===== 特集面（横スワイプ） ===== */
 function buildRail(){
   var items = DATA.map(function(d){ return {d:d, a:nextAnniversary(d)}; })
     .filter(function(x){ return x.a && x.a.years > 0; })
@@ -880,7 +1017,6 @@ function buildRail(){
   updateArrows();
 }
 
-/* ===== 索引：絞り込み・並び替え・描画 ===== */
 function matches(d){
   if(state.area !== "すべて" && d.area !== state.area) return false;
   if(state.decade !== "all" && decadeOf(d) !== +state.decade) return false;
@@ -1022,7 +1158,6 @@ function openItem(id, scroll){
   return true;
 }
 
-/* ===== イベント ===== */
 var qInput = document.getElementById("q");
 qInput.value = state.q;
 var qTimer = null;
@@ -1074,7 +1209,6 @@ window.addEventListener("hashchange", function(){
   if(id && ["front","feature","index"].indexOf(id) < 0) openItem(id, true);
 });
 
-/* ===== 初期化 ===== */
 buildMasthead();
 buildFront();
 buildDecadeTabs();
@@ -1087,8 +1221,6 @@ if(location.hash){
     setTimeout(function(){ openItem(hid, true); }, 60);
   }
 }
-/* 表示アニメーションは補助。失敗しても本文が消えないよう、
-   画面外の要素だけを隠し、保険のタイマーでも必ず表示する */
 (function(){
   var els = Array.prototype.slice.call(document.querySelectorAll(".reveal"));
   function show(el){ el.classList.remove("pre"); el.classList.add("in"); }
