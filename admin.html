@@ -1,0 +1,1119 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>管理ツール | USJ閉幕新聞</title>
+<style>
+:root{
+  --paper:#f7f4ec; --sheet:#fffdf6; --field:#ffffff;
+  --ink:#1c1e1a; --muted:#55584f; --faint:#7a7d72;
+  --line:#26281f; --line-soft:#8f8c7d; --line-faint:#c4c0b0;
+  --accent:#b83a1c; --accent-soft:#f4e3da;
+  --danger:#b3261e; --danger-soft:#f9e8e4;
+  --warn:#8a5a00; --warn-soft:#f6ecd4;
+  --ok:#2e6b34;
+  --mincho:"Hiragino Mincho ProN","Yu Mincho","YuMincho","Noto Serif JP",serif;
+  --sans:"Hiragino Kaku Gothic ProN","Hiragino Sans","Noto Sans JP","Yu Gothic UI",Meiryo,sans-serif;
+  --mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+body{color:var(--ink);font-family:var(--sans);line-height:1.65;-webkit-font-smoothing:antialiased;
+  background-color:var(--paper);background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='260'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='260' height='260' filter='url(%23n)' opacity='0.16'/%3E%3C/svg%3E");background-blend-mode:multiply}
+button{font:inherit;cursor:pointer;color:inherit;background:none;border:none}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.wrap{max-width:1180px;margin:0 auto;padding:0 22px 76px}
+.topbar{display:flex;align-items:flex-end;justify-content:space-between;gap:18px;flex-wrap:wrap;
+  padding:30px 0 18px;border-bottom:3px solid var(--line)}
+.topbar h1{font-family:var(--mincho);font-size:clamp(24px,3.8vw,34px);font-weight:700;letter-spacing:.1em;line-height:1.5}
+.topbar h1 span{color:var(--accent)}
+.topbar p{color:var(--muted);font-size:13.5px;margin-top:10px;max-width:680px;line-height:1.9}
+.dirty{font-size:12.5px;color:var(--muted);display:flex;align-items:center;gap:9px;letter-spacing:.05em}
+.dirty .dot{width:9px;height:9px;background:var(--ok)}
+.dirty.is-dirty .dot{background:var(--accent)}
+.toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;
+  border-bottom:1.5px solid var(--line);padding:16px 0;margin-bottom:28px}
+.btn{font-size:13px;letter-spacing:.05em;padding:10px 17px;border:1.5px solid var(--line);
+  background:var(--sheet);color:var(--ink)}
+.btn:hover{border-color:var(--accent);color:var(--accent)}
+.btn.primary{background:var(--ink);border-color:var(--ink);color:var(--paper);font-weight:700}
+.btn.primary:hover{background:var(--accent);border-color:var(--accent);color:#fff8f0}
+.btn.accent{border-color:var(--accent);color:var(--accent)}
+.btn.danger{color:var(--danger)}
+.btn:disabled{opacity:.35;cursor:not-allowed}
+.toolbar .sep{width:1.5px;height:24px;background:var(--line-soft);margin:0 5px}
+.toolbar .note{font-size:12px;color:var(--muted);margin-left:auto;line-height:1.7}
+.banner{display:none;align-items:center;gap:14px;flex-wrap:wrap;background:var(--accent-soft);
+  border:1.5px solid var(--accent);padding:15px 18px;margin:22px 0 0;font-size:13.5px;line-height:1.85}
+.banner.show{display:flex}
+.banner b{font-weight:700;color:var(--accent)}
+.banner .spacer{flex:1}
+.layout{display:grid;grid-template-columns:330px 1fr;gap:30px;align-items:start}
+.panel{border:1.5px solid var(--line);padding:24px;background-color:var(--sheet);
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='260'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='260' height='260' filter='url(%23n)' opacity='0.16'/%3E%3C/svg%3E");background-blend-mode:multiply}
+.panel h2{font-family:var(--mincho);font-size:18px;font-weight:700;letter-spacing:.16em;
+  border-bottom:1.5px solid var(--line);padding-bottom:10px;margin-bottom:12px}
+.panel .sub-note{font-size:12.5px;color:var(--muted);margin-bottom:16px;line-height:1.85}
+.search input{width:100%;font:inherit;font-size:14.5px;padding:11px 14px;border:1.5px solid var(--line);
+  background:var(--field);color:var(--ink);outline:none}
+.search input:focus{border-color:var(--accent)}
+.search input::placeholder{color:var(--faint)}
+.list{margin-top:14px;max-height:560px;overflow-y:auto;border-top:1.5px solid var(--line)}
+.list-item{width:100%;text-align:left;padding:13px 12px 12px;display:block;
+  border-bottom:1px solid var(--line-faint);border-left:3px solid transparent}
+.list-item:hover{background:var(--paper)}
+.list-item.on{background:var(--paper);border-left-color:var(--accent)}
+.list-item .nm{font-weight:700;font-size:15px;line-height:1.55;display:block}
+.list-item .mt{font-family:var(--mono);font-size:11.5px;color:var(--muted);display:block;margin-top:3px}
+.list-item .flag{font-family:var(--sans);font-size:11px;font-weight:700;color:var(--danger)}
+.list-item .flag.warn{color:var(--warn)}
+.empty{color:var(--muted);font-size:13.5px;padding:20px 4px;text-align:center;line-height:1.9}
+.health{margin-top:26px}
+.health .stats-line{font-size:13px;color:var(--muted);line-height:2}
+.health .stats-line b{color:var(--accent);font-family:var(--mono);font-size:15px}
+.health h3{font-size:12px;font-weight:700;letter-spacing:.16em;color:var(--ink);margin:18px 0 6px}
+.health-item{width:100%;text-align:left;font-size:12.5px;padding:8px 10px;color:var(--muted);display:block;line-height:1.7}
+.health-item:hover{background:var(--paper);color:var(--ink)}
+.health-item b{color:var(--ink)}
+.health .all-ok{font-size:13px;color:var(--ok);padding:8px 0}
+form .field{margin-bottom:18px}
+form label{display:block;font-size:12px;font-weight:700;letter-spacing:.14em;color:var(--muted);margin-bottom:7px}
+form label .hint{font-weight:400;letter-spacing:.02em;color:var(--faint);font-size:11.5px;margin-left:9px}
+form input[type="text"],form input[type="date"],form textarea{
+  width:100%;font:inherit;font-size:15px;padding:11px 14px;border:1.5px solid var(--line-soft);
+  background:var(--field);color:var(--ink);outline:none;color-scheme:light}
+form input:focus,form textarea:focus{border-color:var(--accent)}
+form textarea{line-height:1.95;resize:vertical;min-height:124px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.char-count{font-family:var(--mono);font-size:11.5px;color:var(--faint);text-align:right;margin-top:5px}
+.subs-head{display:flex;align-items:center;justify-content:space-between;margin:30px 0 6px;
+  border-top:1.5px solid var(--line);padding-top:22px}
+.subs-head h3{font-family:var(--mincho);font-size:16px;font-weight:700;letter-spacing:.14em}
+.sub-edit{border:1.5px solid var(--line-soft);padding:18px;margin-top:14px;background:var(--paper)}
+.sub-edit .sub-top{display:flex;align-items:center;gap:8px;margin-bottom:12px}
+.sub-edit .sub-top .no{font-family:var(--mono);font-size:11.5px;letter-spacing:.18em;color:var(--accent);margin-right:auto}
+.icon-btn{width:32px;height:32px;border:1.5px solid var(--line-soft);background:var(--sheet);
+  font-size:14px;line-height:1;display:grid;place-items:center;color:var(--muted)}
+.icon-btn:hover{color:var(--accent);border-color:var(--accent)}
+.icon-btn:disabled{opacity:.3;cursor:default}
+.icon-btn.del{color:var(--danger)}
+.sub-edit textarea{min-height:78px}
+.issues{margin-top:26px;display:grid;gap:10px}
+.issue{border:1.5px solid;padding:14px 18px;font-size:13px;line-height:1.9}
+.issue.err{background:var(--danger-soft);border-color:var(--danger);color:#6e1a14}
+.issue.warn{background:var(--warn-soft);border-color:var(--warn);color:#5c3d00}
+.issue b{display:block;font-size:12px;letter-spacing:.14em;margin-bottom:3px}
+.issue ul{margin-left:18px}
+.form-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:28px;padding-top:22px;border-top:1.5px solid var(--line)}
+.preview{margin-top:34px}
+.preview h3{font-size:11.5px;font-weight:700;letter-spacing:.22em;color:var(--accent);margin-bottom:12px}
+.pv-row{border:1.5px solid var(--line);border-top:3px solid var(--line);padding:24px;background:var(--sheet)}
+.pv-area{font-family:var(--mono);font-size:11.5px;color:var(--accent);letter-spacing:.16em}
+.pv-name{font-family:var(--mincho);font-size:23px;font-weight:700;line-height:1.55;margin:6px 0 4px}
+.pv-date{font-family:var(--mono);font-size:12px;color:var(--muted)}
+.pv-days{float:right;text-align:right;margin-left:18px}
+.pv-days .n{font-family:var(--mono);font-size:30px;font-weight:700;line-height:1.15}
+.pv-days .n small{font-size:12px;color:var(--accent)}
+.pv-days .s{font-size:11.5px;color:var(--muted);margin-top:4px}
+.pv-overview{clear:both;font-size:14px;line-height:2;margin-top:16px;text-align:justify}
+.pv-sub{border-top:1px solid var(--line-faint);padding:12px 0 2px;margin-top:12px}
+.pv-sub b{font-size:14.5px;display:block;margin-bottom:3px}
+.pv-sub p{font-size:13px;color:var(--muted);line-height:1.9}
+.toast{position:fixed;left:50%;bottom:28px;transform:translate(-50%,14px);background:var(--ink);
+  color:var(--paper);font-size:13.5px;padding:13px 24px;opacity:0;pointer-events:none;
+  transition:opacity .25s,transform .25s;z-index:50;max-width:90vw;text-align:center;line-height:1.7}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+@media (max-width:860px){
+  .layout{grid-template-columns:1fr}
+  .list{max-height:320px}
+  .grid2{grid-template-columns:1fr}
+  .toolbar .note{margin-left:0;width:100%}
+  .panel{padding:20px 16px}
+  .wrap{padding:0 14px 60px}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="topbar">
+    <div>
+      <h1>USJ<span>閉幕</span>新聞 — 管理ツール</h1>
+      <p>編集したら「data.js をダウンロード」して、GitHub 上の data.js と置き換えてください。編集中の内容はこのブラウザに自動で下書き保存されます。</p>
+    </div>
+    <div class="dirty" id="dirty"><span class="dot"></span><span id="dirty-text">読み込み済み</span></div>
+  </div>
+
+  <div class="banner" id="draft-banner" role="status">
+    <span><b>下書きが残っています。</b> <span id="draft-when"></span> に自動保存された編集内容を復元しますか？</span>
+    <span class="spacer"></span>
+    <button class="btn accent" id="draft-restore" type="button">下書きを復元</button>
+    <button class="btn" id="draft-discard" type="button">破棄して現在のデータを使う</button>
+  </div>
+
+  <div class="banner" id="nodata-banner" role="status">
+    <span><b>data.js を読み込めませんでした。</b> このファイル単体で開いている場合は、「読み込む」から data.js / JSON ファイルを選んでください。</span>
+  </div>
+
+  <div class="toolbar" aria-label="データ操作">
+    <button class="btn primary" id="export-datajs" type="button">data.js をダウンロード</button>
+    <button class="btn" id="export-json" type="button">JSON</button>
+    <button class="btn" id="export-csv" type="button">CSV</button>
+    <button class="btn" id="copy-datajs" type="button">data.js をコピー</button>
+    <span class="sep" aria-hidden="true"></span>
+    <button class="btn" id="import-btn" type="button">読み込む（data.js / JSON）</button>
+    <input type="file" id="import-file" accept=".js,.json,.txt" hidden>
+    <span class="note" id="export-note"></span>
+  </div>
+
+  <div class="layout">
+    <div>
+      <section class="panel" aria-labelledby="list-title">
+        <h2 id="list-title">項目一覧</h2>
+        <p class="sub-note">クローズ日の新しい順。<span id="list-count"></span></p>
+        <div class="search"><input id="list-q" type="search" placeholder="名前・エリアで検索" aria-label="一覧を検索"></div>
+        <div class="list" id="list"></div>
+        <div style="margin-top:14px">
+          <button class="btn accent" id="add-new" type="button">＋ 新規追加</button>
+        </div>
+      </section>
+
+      <section class="panel health" aria-labelledby="health-title">
+        <h2 id="health-title">データ健全性</h2>
+        <div id="health"></div>
+      </section>
+    </div>
+
+    <section class="panel" aria-labelledby="edit-title">
+      <h2 id="edit-title">編集</h2>
+      <p class="sub-note" id="edit-note">左の一覧から項目を選んでください。</p>
+      <div id="editor"></div>
+    </section>
+  </div>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="data.js"></script>
+<script>
+if(!Array.isArray(window.USJ_DATA)){ window.USJ_DATA_FALLBACK = true; window.USJ_DATA = [
+  {
+    "id": "sesame-street-fun-world",
+    "name": "セサミストリート・ファン・ワールド",
+    "area": "ユニバーサル・ワンダーランド",
+    "openDate": "2012-03-16",
+    "closeDate": "2026-05-10",
+    "linkUrl": "https://ja.wikipedia.org/wiki/セサミストリート・ファン・ワールド",
+    "linkLabel": "Wikipediaで見る",
+    "overview": "2012年3月16日のユニバーサル・ワンダーランド開業と同時にオープン。エルモ・クッキーモンスター・ビッグバード・アーニーなど人気キャラクターの屋内外アトラクションを揃えた、ワンダーランド内最大のゾーン。14年間、子どもたちの笑顔と家族の思い出を作り続けた。特別イベント「フォーエバー・フレンズ～ずっと友だち～」（2026年3月20日〜5月10日）で有終の美を飾り、最終日を迎えた。",
+    "subs": [
+      {
+        "name": "エルモのゴーゴー・スケートボード",
+        "desc": "2015年に新設されたライド型アトラクション。エルモをモチーフにしたスケートボード型ライドが斜面を高速で駆け抜ける。身長制限あり（付き添いなし：122cm以上 / 付き添いあり：92cm以上）。"
+      },
+      {
+        "name": "モッピーのバルーン・トリップ",
+        "desc": "2015年新設。USJ限定キャラクター「モッピー」のバルーン（風船）に乗って空を旅するフライングライド。ゲストが自分でハンドルを操作して回転させれる仕組みになっていた。"
+      },
+      {
+        "name": "エルモのバブルバブル",
+        "desc": "金魚のドロシーをモチーフにしたライドで水上をゆっくり周回するウォーターライド。道中でエルモがシャボン玉を作ってくれる幻想的な演出が人気。身長制限あり（92cm以上）。エルモのイマジネーション・プレイランド内に位置する。"
+      },
+      {
+        "name": "セサミのビッグ・ドライブ",
+        "desc": "セサミストリートのキャラクターをモチーフにした乗り物でエリア内を走るゴーカート型アトラクション。コロナ禍（2020年6月19日）より休止のまま今回終了を迎えた。"
+      },
+      {
+        "name": "アーニーのラバーダッキー・レース",
+        "desc": "アーニーお気に入りのアヒルのおもちゃを人工の川に流してレースを楽しむプレイランド。流したアヒルの動きを眺めながら楽しむ穏やかなアトラクションで、コロナ禍（2020年6月19日）より休止のまま終了。"
+      },
+      {
+        "name": "クッキーモンスター・スライド",
+        "desc": "クッキーモンスターの大きな口をイメージした滑り台アクティビティ。クッキーの敷物をお尻に敷いてベロをイメージした面を滑り降りる。大人と一緒のほうが勢いが出てよく滑ると評判だった。"
+      },
+      {
+        "name": "エルモのイマジネーション・プレイランド",
+        "desc": "エルモのバブルバブルを含む大型屋内プレイゾーン。全6種のアトラクションと遊具を内包。床は柔らかい素材で転倒しても安心な設計。上階は貝やサンゴで飾られ、ゆらめく照明で水中にいるような雰囲気を演出していた。"
+      },
+      {
+        "name": "ウォーター・ガーデン",
+        "desc": "地面から水が飛び出す噴水や滝など、水と触れ合いながら遊べる屋外プレイエリア。3〜9歳推奨。夏は水に濡れながら大はしゃぎできる子ども人気No.1スポットだった。"
+      },
+      {
+        "name": "アビーのマジカル・ツリー",
+        "desc": "大きな木の中に広がるジャングルジム型アトラクション。6〜12歳向け。ロープや登り棒、滑り台が連なる本格的な造りで、アビー・カダビーの魔法の世界を探検できた。"
+      },
+      {
+        "name": "アビーのマジカル・パーティ",
+        "desc": "大きな星型のブロックやバルーンを使って自由に遊ぶ3〜6歳向けの屋内プレイランド。きらびやかなホールがアビーの魔法でデコレーションされ、ブロックに登ったりバルーンを投げたりして体を動かせた。"
+      },
+      {
+        "name": "セサミ・ダンス・パーティ",
+        "desc": "ユニバーサル・ワンダーランド唯一のショー形式アトラクションで、一日に数回開催。DJが教えてくれるダンスをみんなで一緒に踊り、元気よく踊れるとご褒美がもらえる参加型ショー。"
+      }
+    ]
+  },
+  {
+    "id": "snoopy-sound-stage-adventure",
+    "name": "スヌーピー・サウンド・ステージ・アドベンチャー",
+    "area": "ユニバーサル・ワンダーランド",
+    "openDate": "2001-03-31",
+    "closeDate": "2023-11-13",
+    "linkUrl": "https://ja.wikipedia.org/wiki/スヌーピー・スタジオ",
+    "linkLabel": "Wikipediaで見る",
+    "overview": "開業当初から22年以上運営し続けた屋内型プレイランド。スヌーピーたちの映画スタジオが舞台で、ゲストが映画監督となり道具や音楽を使ってオリジナル映画の制作を体験できる施設だった。2023年11月13日より大規模改修工事のため運営休止、そのまま終了。",
+    "subs": []
+  },
+  {
+    "id": "snoopy-great-race",
+    "name": "スヌーピーのグレート・レース",
+    "area": "ユニバーサル・ワンダーランド",
+    "openDate": "2012-03-16",
+    "closeDate": "2021-12-31",
+    "linkUrl": "https://ja.wikipedia.org/wiki/スヌーピーのグレート・レース",
+    "linkLabel": "Wikipediaで見る",
+    "overview": "ワンダーランド開業時からあったローラーコースター型ライドアトラクション。2021年末に終了。",
+    "subs": []
+  },
+  {
+    "id": "peppermint-patty-stunt-slide",
+    "name": "ペパーミントパティのスタント・スライド",
+    "area": "ユニバーサル・ワンダーランド",
+    "openDate": "2001-03-31",
+    "closeDate": "2013-02-28",
+    "linkUrl": "https://ja.wikipedia.org/wiki/ユニバーサル・スタジオ・ジャパンのアトラクション#ペパーミント_パティのスタント・スライド",
+    "linkLabel": "Wikipediaで見る",
+    "overview": "開業当初からスヌーピー・スタジオエリアに設置されていた屋外ウォータースライダー。高所からゴムボートで滑り降りる急流すべりで、服がびしょ濡れになるためすぐ隣にヒーターも設置されていた。ユニバーサル・ワンダーランドへのリニューアルに伴い終了。",
+    "subs": []
+  },
+  {
+    "id": "spider-man-ride-4k3d",
+    "name": "アメージング・アドベンチャー・オブ・スパイダーマン・ザ・ライド 4K3D",
+    "area": "ニューヨーク・エリア",
+    "openDate": "2004-01-23",
+    "closeDate": "2024-01-22",
+    "linkUrl": "https://ja.wikipedia.org/wiki/アメイジング・アドベンチャー・オブ・スパイダーマン",
+    "linkLabel": "Wikipediaで見る",
+    "overview": "超高精細4K3D映像・ライドモーション・100種以上の特殊効果が完全同期するライドアトラクション。スパイダーマンとともにニューヨークの街を駆け抜けるスリルが人気で、史上初の7年連続世界No.1ライドを受賞。20年間で延べ1億人以上が体験した。2024年1月22日閉幕。現在は跡地を解体・再開発中。",
+    "subs": []
+  },
+  {
+    "id": "terminator-2-3d",
+    "name": "ターミネーター 2:3-D",
+    "area": "ハリウッド・エリア",
+    "openDate": "2001-03-31",
+    "closeDate": "2024-01-22",
+    "linkUrl": "https://ja.wikipedia.org/wiki/ターミネーター_2:3-D",
+    "linkLabel": "Wikipediaで見る",
+    "overview": "映画『ターミネーター2』の世界を体験できる3-Dシアター型アトラクション。開業日から運営したUSJ初期の人気作。コロナ禍の2020年9月から休止し、再開することなく2024年1月22日に閉幕。跡地は「名探偵コナン 4-Dライブ・ショー ～星空の宝石(ジュエル)～」に。",
+    "subs": []
+  },
+  {
+    "id": "backdraft",
+    "name": "バックドラフト",
+    "area": "サンフランシスコ・エリア",
+    "openDate": "2001-03-31",
+    "closeDate": "2024-01-22",
+    "linkUrl": "https://ja.wikipedia.org/wiki/バックドラフト_(アトラクション)",
+    "linkLabel": "Wikipediaで見る",
+    "overview": "映画『バックドラフト』の大火災を再現したツアー型体験アトラクション。炎が広がる恐怖と映画撮影舞台裏の没入感が名物だった。コロナ禍（2020年9月14日）から休止のまま閉幕。跡地には2025年7月に「ミニオン・ハチャメチャ・ミッション ～大悪党への道～」がオープン。",
+    "subs": []
+  },
+  {
+    "id": "anime-celebration",
+    "name": "アニメセレブレーション",
+    "area": "ハリウッド・エリア",
+    "openDate": "2013-03-15",
+    "closeDate": "2016-01-10",
+    "linkUrl": "https://ja.wikipedia.org/wiki/アニメ・セレブレーション",
+    "linkLabel": "Wikipediaで見る",
+    "overview": "ウッディウッドペッカーの世界観を存分に楽しめるアトラクション。",
+    "subs": []
+  },
+  {
+    "id": "back-to-the-future-ride",
+    "name": "バック・トゥ・ザ・フューチャー・ザ・ライド",
+    "area": "サンフランシスコ・エリア",
+    "openDate": "2001-03-31",
+    "closeDate": "2016-05-31",
+    "linkUrl": "https://ja.wikipedia.org/wiki/バック・トゥ・ザ・フューチャー・ザ・ライド",
+    "linkLabel": "Wikipediaで見る",
+    "overview": "ドーム状の半球体スクリーン（オムニマックス）に映像を投影し、8人乗りデロリアン型の油圧制御ライドが映像と完全同期して上下左右に激しく動くシミュレーターライド。画面の枠がなく映像の中へ飛び込んでいくような没入感が特徴だった。開業から約15年・累計約5900万人が体験した伝説のアトラクション。跡地はミニオン・パーク（2017年開業）に。",
+    "subs": []
+  },
+  {
+    "id": "et-adventure",
+    "name": "E.T. アドベンチャー",
+    "area": "ハリウッド・エリア",
+    "openDate": "2001-03-31",
+    "closeDate": "2009-04-19",
+    "linkUrl": "https://ja.wikipedia.org/wiki/E.T._アドベンチャー",
+    "linkLabel": "Wikipediaで見る",
+    "overview": "スピルバーグ映画「E.T.」の世界を体験する自転車型フライングライド。月夜の空を飛んでE.Tの故郷へ向かうファンタジックな演出が名物で、開業から8年、多くのゲストに愛されて幕を閉じた。",
+    "subs": []
+  },
+  {
+    "id": "et-adventure-legend",
+    "name": "E.T. アドベンチャー ザ・レジェンド",
+    "area": "ハリウッド・エリア",
+    "openDate": "2009-04-25",
+    "closeDate": "2010-08-31",
+    "linkUrl": "https://ja.wikipedia.org/wiki/E.T._アドベンチャー#E.T._アドベンチャー_ザ・レジェンド",
+    "linkLabel": "Wikipediaで見る",
+    "overview": "E.T.アドベンチャーのリニューアル後継版として登場したが、1年余りで終了。",
+    "subs": []
+  },
+  {
+    "id": "tv-production-tour",
+    "name": "テレビ・プロダクション・ツアー",
+    "area": "ハリウッド・エリア",
+    "openDate": "2001-03-31",
+    "closeDate": "2004-07-31",
+    "linkUrl": "https://ja.wikipedia.org/wiki/テレビ・プロダクション・ツアー",
+    "linkLabel": "Wikipediaで見る",
+    "overview": "USJパーク内に実在した毎日放送スタジオのバックステージを見学するウォークスルーツアー。「USJ内にテレビ局があった」という、今では信じられない珍エピソードの象徴。",
+    "subs": []
+  },
+  {
+    "id": "wild-west-stunt-show",
+    "name": "ザ・ワイルド・ワイルド・ワイルド・ウエスト・スタント・ショー",
+    "area": "ウエスタンエリア（現ワンダーランド）",
+    "openDate": "2001-03-31",
+    "closeDate": "2005-01-09",
+    "linkUrl": "https://ja.wikipedia.org/wiki/ザ・ワイルド・ワイルド・ワイルド・ウエスト・スタント・ショー",
+    "linkLabel": "Wikipediaで見る",
+    "overview": "ハリウッド仕込みのキャストが演じる本格西部劇スタントショー。大規模な火薬・水・爆発演出が名物で、ウエスタンエリアの顔的存在だった。",
+    "subs": []
+  },
+  {
+    "id": "animal-actors-stage",
+    "name": "アニマル・アクターズ・ステージ",
+    "area": "ウエスタンエリア（現ワンダーランド）",
+    "openDate": "2001-03-31",
+    "closeDate": "2006-05-07",
+    "linkUrl": "https://ja.wikipedia.org/wiki/ユニバーサル・スタジオ・ジャパンのアトラクション#アニマル・アクターズ・ステージ",
+    "linkLabel": "Wikipediaで見る",
+    "overview": "犬・鳥・ポニー・チンパンジーなど本物の動物が演じる人気の動物ショー。ウエスタンエリア終了（2006年5月7日）と同時に閉幕した。",
+    "subs": []
+  },
+  {
+    "id": "wicked-land-of-oz",
+    "name": "ウィケッド（ランド・オブ・オズ）",
+    "area": "ランド・オブ・オズ（現ワンダーランド）",
+    "openDate": "2006-07-12",
+    "closeDate": "2011-01-10",
+    "linkUrl": "https://ja.wikipedia.org/wiki/ウィケッド_(アトラクション)",
+    "linkLabel": "Wikipediaで見る",
+    "overview": "エメラルドシアターで上演されたブロードウェイミュージカル「ウィケッド」短縮版。緑の外観と黄色いレンガ道が印象的なランド・オブ・オズの目玉ショー。本格的な生歌が好評だった。",
+    "subs": []
+  },
+  {
+    "id": "magical-oz-go-round",
+    "name": "マジカル・オズ・ゴーラウンド",
+    "area": "ランド・オブ・オズ（現ワンダーランド）",
+    "openDate": "2006-07-12",
+    "closeDate": "2011-02-15",
+    "linkUrl": "https://ja.wikipedia.org/wiki/ランド・オブ・オズ#マジカル・オズ・ゴーラウンド",
+    "linkLabel": "Wikipediaで見る",
+    "overview": "オズの登場人物がデザインされたメリーゴーラウンド。現在は乗り物をリニューアルして「ビッグバードのビッグトップサーカス」として運営していたが、セサミストリートファンワールドの終了に伴い運営終了",
+    "subs": []
+  },
+  {
+    "id": "universal-spectacle-night-parade",
+    "name": "ユニバーサル・スペクタクル・ナイトパレード ～ベスト・オブ・ハリウッド～",
+    "area": "ハリウッド／ニューヨーク・エリア",
+    "openDate": "2018-05-17",
+    "closeDate": "2020-02-28",
+    "announcementDate": "2025-09-01",
+    "linkUrl": "https://ja.wikipedia.org/wiki/ユニバーサル・スペクタクル・ナイトパレード_〜_ベスト・オブ・ハリウッド_〜",
+    "linkLabel": "Wikipediaで見る",
+    "overview": "「これまでの常識を覆す完全次世代パレード」として、ハリウッドの大ヒット映画4作品（ハリー・ポッター、トランスフォーマー、ジュラシック・ワールド、ミニオンズ）の世界が集結。全長約600mの壁面に投影されるプロジェクション・マッピングと最大8m超の大型フロート、映画音楽、エンターテイナーが連動し、「自分の周りの景色すべてが絶えず激変し続ける空間に360度丸ごと包み込まれるパレード。",
+    "subs": []
+  },
+  {
+    "id": "stage22",
+    "name": "ステージ22",
+    "area": "ハリウッド・エリア",
+    "openDate": "2001-03-31",
+    "closeDate": "2002-08-31",
+    "linkUrl": "https://ja.wikipedia.org/wiki/ステージ22",
+    "linkLabel": "Wikipediaで見る",
+    "overview": "開業当初にあった、映画『フリントストーン』で使用されたセットや小道具、衣装などを展示するウォークスルー型アトラクション。映画制作の舞台裏を紹介する施設の一つだった。常設展示としての営業は約1年5か月で終了し、USJで最初にクローズしたアトラクションとなった。建物はその後、期間限定アトラクションやイベントの会場として使われた。",
+    "subs": []
+  },
+  {
+    "id": "motion-picture-magic",
+    "name": "ユニバーサル・スタジオ・モーション・ピクチャー・マジック",
+    "area": "ハリウッド・エリア",
+    "openDate": "2001-03-31",
+    "closeDate": "2002-11-04",
+    "linkUrl": "https://ja.wikipedia.org/wiki/ユニバーサル・スタジオ・モーション・ピクチャー・マジック",
+    "linkLabel": "Wikipediaで見る",
+    "overview": "スティーヴン・スピルバーグが映画の歴史や魅力を紹介する、3面スクリーンを使用したシアター・ショー。開業当初の映画制作の舞台裏をテーマとする施設の一つだった。終了後はシネマ4-Dシアターへ改装され、シュレックやセサミストリートの4-D作品が上映されるようになった。",
+    "subs": []
+  },
+  {
+    "id": "hollywood-premiere-parade",
+    "name": "ハリウッド・プレミア・パレード",
+    "area": "ハリウッド・エリア",
+    "openDate": "2002-04-27",
+    "closeDate": "2004-08-31",
+    "linkUrl": "https://ja.wikipedia.org/wiki/ハリウッド・プレミア・パレード",
+    "linkLabel": "Wikipediaで見る",
+    "overview": "開業1周年を記念して導入された、USJ初の本格的なデイパレード。ユニバーサル映画をモチーフにしたフロートにキャラクターやダンサーが乗り込み、パフォーマンスを披露した。セサミストリートの仲間たちがUSJに初登場したパレードでもあった。",
+    "subs": []
+  },
+  {
+    "id": "monster-makeup",
+    "name": "モンスター・メーキャップ",
+    "area": "ハリウッド・エリア",
+    "openDate": "2001-03-31",
+    "closeDate": "2004-08-31",
+    "linkUrl": "https://ja.wikipedia.org/wiki/モンスター・メーキャップ",
+    "linkLabel": "Wikipediaで見る",
+    "overview": "ハリウッド映画における特殊メイクの技術や歴史、SFXを実演を交えながら紹介するショー・アトラクション。開業当初の映画制作の舞台裏をテーマとする施設の一つだった。終了後、劇場は多目的施設を経てイルミネーション・シアターとなり、「シング・オン・ツアー」が上演されるようになった。",
+    "subs": []
+  },
+  {
+    "id": "hollywood-magic",
+    "name": "ハリウッド・マジック",
+    "area": "ラグーン",
+    "openDate": "2001-03-31",
+    "closeDate": "2005-10-23",
+    "linkUrl": "https://ja.wikipedia.org/wiki/ハリウッド・マジック",
+    "linkLabel": "Wikipediaで見る",
+    "overview": "パーク中央のラグーンを舞台にした初代ナイトタイム・ラグーンショー。花火などのパイロテクニクス、レーザー、噴水、照明、音楽とライブ・パフォーマンスを組み合わせ、ハリウッド映画の世界を表現した。ラグーンに浮かぶ3つの水上ステージで上演され、開業初期の夜を代表するエンターテイメントだった。",
+    "subs": []
+  },
+  {
+    "id": "snoopy-action-stage",
+    "name": "スヌーピー・アクション・ステージ",
+    "area": "ウエスタンエリア（現ワンダーランド）",
+    "openDate": "2005-03-19",
+    "closeDate": "2006-01-09",
+    "linkUrl": "https://ja.wikipedia.org/wiki/ユニバーサル・スタジオ・ジャパンのアトラクション#スヌーピー・アクション・ステージ",
+    "linkLabel": "Wikipediaで見る",
+    "overview": "スヌーピーたちが西部劇映画を撮影するという設定のシアター・ショー。観客が手拍子や足踏みで参加する演出が取り入れられていた。ウエスタン・エリアのスタントショーの後継として約10か月上演され、終了後はランド・オブ・オズの「ウィケッド」の劇場に転用された。",
+    "subs": []
+  },
+  {
+    "id": "happy-harmony-celebration",
+    "name": "ハッピー・ハーモニー・セレブレーション",
+    "area": "ハリウッド／ニューヨーク・エリア",
+    "openDate": "2005-04-14",
+    "closeDate": "2008-06-29",
+    "linkUrl": "https://ja.wikipedia.org/wiki/ハッピー・ハーモニー・セレブレーション",
+    "linkLabel": "Wikipediaで見る",
+    "overview": "スヌーピー、エルモ、シュレック、ハローキティなど人気キャラクターが勢ぞろいするパレード・ショー。キャラクターを乗せた複数のフロートが登場し、ダンサーとともに音楽に合わせてパフォーマンスを展開した。5周年スペシャルや「ドリーム・オブ・フレンズ」へ内容を更新しながら約3年間開催された。",
+    "subs": []
+  },
+  {
+    "id": "fantastic-world",
+    "name": "ファンタスティック・ワールド",
+    "area": "ハリウッド・エリア",
+    "openDate": "2008-03-18",
+    "closeDate": "2008-12-26",
+    "linkUrl": "https://ja.wikipedia.org/wiki/ファンタスティック・ワールド",
+    "linkLabel": "Wikipediaで見る",
+    "overview": "開業7周年を記念して導入された屋外型ミュージカル・ファンタジー。2匹のホワイトタイガーの子供が「命の種」の意味を理解していく冒険を、高さ約13メートルの巨大な可動式ステージと約60人のパフォーマーによる歌、ダンス、空中ブランコなどで描いた。開幕から約9か月で上演を休止し、そのまま再開されることはなかった。",
+    "subs": []
+  },
+  {
+    "id": "peter-pans-neverland",
+    "name": "ピーターパンのネバーランド",
+    "area": "ラグーン",
+    "openDate": "2006-04-20",
+    "closeDate": "2010-10-31",
+    "linkUrl": "https://ja.wikipedia.org/wiki/ピーターパンのネバーランド",
+    "linkLabel": "Wikipediaで見る",
+    "overview": "パーク中央のラグーンで上演された屋外型ミュージカル・ラグーンショー。開業5周年を記念して導入され、ピーターパンが空を飛ぶ演出が見どころだった。当初は夜のショーとして、2009年からは日中のショーとして上演された。",
+    "subs": []
+  },
+  {
+    "id": "toto-and-friends",
+    "name": "トト&フレンズ",
+    "area": "ランド・オブ・オズ（現ワンダーランド）",
+    "openDate": "2006-07-12",
+    "closeDate": "2011-02-15",
+    "linkUrl": "https://ja.wikipedia.org/wiki/トト%26フレンズ",
+    "linkLabel": "Wikipediaで見る",
+    "overview": "『オズの魔法使い』のドロシーやカカシと、訓練された動物たちによるパフォーマンスを組み合わせたアニマルショー。ランド・オブ・オズの開業と同時に上演を開始し、エリア最終日まで公演された。アニマル・アクターズ・ステージの施設を活用した後継ショーだった。",
+    "subs": []
+  },
+  {
+    "id": "pigpens-prop-plaza",
+    "name": "ピッグペンのプロップ・プラザ",
+    "area": "ユニバーサル・ワンダーランド",
+    "openDate": "2001-03-31",
+    "closeDate": "2011-10-05",
+    "linkUrl": "https://ja.wikipedia.org/wiki/ユニバーサル・スタジオ・ジャパンのアトラクション#ピッグペンのプロップ・プラザ",
+    "linkLabel": "Wikipediaで見る",
+    "overview": "スヌーピー・スタジオにあった子ども向けプレイランド。クレヨンや野球用グローブとボール、数字を押すと音が鳴る電話機など、巨大化した遊具やオブジェが設置されていた。ユニバーサル・ワンダーランドへのリニューアルに伴い終了し、跡地はエリア・エントランスとなった。",
+    "subs": []
+  },
+  {
+    "id": "abbys-magical-garden",
+    "name": "アビーのマジカル・ガーデン",
+    "area": "ユニバーサル・ワンダーランド",
+    "openDate": "2012-03-16",
+    "closeDate": "2014-11-04",
+    "linkUrl": "https://ja.wikipedia.org/wiki/ユニバーサル・スタジオ・ジャパンのアトラクション#アビーのマジカル・ガーデン",
+    "linkLabel": "Wikipediaで見る",
+    "overview": "アビー・カダビーの魔法によって誕生した庭をテーマとした屋外型プレイランド。ハチをモチーフにした遊具や、野菜・果物を模したオブジェなどが設置されていた。エリアのリニューアルに伴い終了し、跡地には「モッピーのバルーン・トリップ」が開業した。",
+    "subs": []
+  },
+  {
+    "id": "big-birds-climbing-nest",
+    "name": "ビッグバードのクライミング・ネスト",
+    "area": "ユニバーサル・ワンダーランド",
+    "openDate": "2012-03-16",
+    "closeDate": "2014-11-04",
+    "linkUrl": "https://ja.wikipedia.org/wiki/ユニバーサル・スタジオ・ジャパンのアトラクション#ビッグバードのクライミング・ネスト",
+    "linkLabel": "Wikipediaで見る",
+    "overview": "ビッグバードの巣を題材としたプレイランド。子どもたちが登って遊べるクライミング型の遊具が中心だった。エリアのリニューアルに伴い終了し、跡地には「エルモのゴーゴー・スケートボード」が開業した。",
+    "subs": []
+  },
+  {
+    "id": "magical-starlight-parade",
+    "name": "マジカル・スターライト・パレード",
+    "area": "ハリウッド／ニューヨーク・エリア",
+    "openDate": "2009-03-05",
+    "closeDate": "2016-06-26",
+    "linkUrl": "https://ja.wikipedia.org/wiki/マジカル・スターライト・パレード",
+    "linkLabel": "Wikipediaで見る",
+    "overview": "開業8周年を記念して導入された、USJ初のナイトパレード。セサミストリートのキャラクターによる先導に続き、『不思議の国のアリス』『アラビアン・ナイト』『シンデレラ』などを題材とした、イルミネーションで装飾されたフロートが登場した。約7年3か月にわたり夜のパークを彩った。",
+    "subs": []
+  }
+]; }
+</script>
+<script>
+(function(){
+"use strict";
+var DAY = 86400000;
+var DRAFT_KEY = "usjclosed-admin-draft-v1";
+var TIME_WORDS = ["本日","現在","予定","今年","来年","近日","まもなく","今後"];
+var uidSeq = 0;
+
+function esc(s){
+  return String(s == null ? "" : s).replace(/[&<>"']/g, function(c){
+    return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];
+  });
+}
+function clone(x){ return JSON.parse(JSON.stringify(x)); }
+function normalize(raw){
+  if(!Array.isArray(raw)) return null;
+  return raw.map(function(d){
+    d = d || {};
+    return {
+      _uid: ++uidSeq,
+      id: String(d.id || ""),
+      name: String(d.name || ""),
+      area: String(d.area || ""),
+      openDate: String(d.openDate || ""),
+      closeDate: String(d.closeDate || ""),
+      announcementDate: String(d.announcementDate || ""),
+      linkUrl: String(d.linkUrl || ""),
+      linkLabel: String(d.linkLabel || ""),
+      overview: String(d.overview || ""),
+      subs: Array.isArray(d.subs) ? d.subs.map(function(s){
+        s = s || {};
+        return {name:String(s.name || ""), desc:String(s.desc || "")};
+      }) : []
+    };
+  });
+}
+function strip(data){
+  return data.map(function(d){
+    var out = {id:d.id, name:d.name, area:d.area, openDate:d.openDate,
+      closeDate:d.closeDate};
+    if(d.announcementDate) out.announcementDate = d.announcementDate;
+    if(d.linkUrl) out.linkUrl = d.linkUrl;
+    if(d.linkLabel) out.linkLabel = d.linkLabel;
+    out.overview = d.overview;
+    out.subs = d.subs.map(function(s){ return {name:s.name, desc:s.desc}; });
+    return out;
+  });
+}
+function serializeDataJs(data){
+  return "window.USJ_DATA = " + JSON.stringify(strip(data), null, 2) + ";\n";
+}
+function parseDate(s){
+  var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(s || ""));
+  if(!m) return null;
+  var d = new Date(+m[1], +m[2]-1, +m[3]);
+  if(d.getFullYear() !== +m[1] || d.getMonth() !== +m[2]-1 || d.getDate() !== +m[3]) return null;
+  return d;
+}
+var now = new Date();
+var today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+function fmtDate(s){
+  var d = parseDate(s);
+  if(!d) return s || "—";
+  return d.getFullYear() + "/" + (d.getMonth()+1) + "/" + d.getDate() + "（" + "日月火水木金土"[d.getDay()] + "）";
+}
+
+var hasDataJs = Array.isArray(window.USJ_DATA);
+var data = normalize(hasDataJs ? clone(window.USJ_DATA) : []) || [];
+var selectedUid = null;
+var savedSnapshot = JSON.stringify(strip(data));
+var listQuery = "";
+
+function sortedData(){
+  return data.slice().sort(function(a,b){
+    return String(b.closeDate).localeCompare(String(a.closeDate)) ||
+           String(a.name).localeCompare(String(b.name), "ja");
+  });
+}
+function selected(){
+  return data.filter(function(d){ return d._uid === selectedUid; })[0] || null;
+}
+function isDirty(){ return JSON.stringify(strip(data)) !== savedSnapshot; }
+
+function validate(){
+  var errors = {}, warnings = {};
+  function err(uid, msg){ (errors[uid] = errors[uid] || []).push(msg); }
+  function warn(uid, msg){ (warnings[uid] = warnings[uid] || []).push(msg); }
+  var idCount = {}, nameCloseCount = {};
+  data.forEach(function(d){
+    if(d.id) idCount[d.id] = (idCount[d.id] || 0) + 1;
+    var key = d.name.trim() + "|" + d.closeDate;
+    if(d.name.trim() && d.closeDate) nameCloseCount[key] = (nameCloseCount[key] || 0) + 1;
+  });
+  data.forEach(function(d){
+    if(!d.id.trim()) err(d._uid, "id が空です。");
+    else if(!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(d.id)) err(d._uid, "id は英小文字・数字・ハイフン（例: et-adventure）で入力してください。");
+    else if(idCount[d.id] > 1) err(d._uid, "id「" + d.id + "」が重複しています。");
+    if(!d.name.trim()) err(d._uid, "名前が空です。");
+    if(!d.area.trim()) err(d._uid, "エリアが空です。");
+    var od = parseDate(d.openDate), cd = parseDate(d.closeDate);
+    if(!d.openDate) err(d._uid, "開業日が空です。");
+    else if(!od) err(d._uid, "開業日の形式が正しくありません（YYYY-MM-DD）。");
+    if(!d.closeDate) err(d._uid, "クローズ日が空です。");
+    else if(!cd) err(d._uid, "クローズ日の形式が正しくありません（YYYY-MM-DD）。");
+    if(od && cd && od > cd) err(d._uid, "開業日がクローズ日より後になっています。");
+    if(d.announcementDate && !parseDate(d.announcementDate)) err(d._uid, "運営終了発表日の形式が正しくありません（YYYY-MM-DD）。");
+    if(d.linkUrl && !/^https?:\/\/\S+$/.test(d.linkUrl.trim())) err(d._uid, "外部リンクURLは http:// または https:// で始まるURLを入力してください。");
+    if(!d.overview.trim()) err(d._uid, "概要が空です。");
+    else if(d.overview.trim().length < 40) warn(d._uid, "概要が短めです（" + d.overview.trim().length + "文字）。もう少し経緯を書くと記録として読み応えが出ます。");
+    var key = d.name.trim() + "|" + d.closeDate;
+    if(nameCloseCount[key] > 1) err(d._uid, "同じ名前＋クローズ日の項目が重複しています。");
+    var texts = [d.overview].concat(d.subs.map(function(s){ return s.desc; })).join(" ");
+    var found = TIME_WORDS.filter(function(w){ return texts.indexOf(w) >= 0; });
+    if(found.length) warn(d._uid, "時限表現（" + found.join("・") + "）を含みます。時間が経つと事実とずれる可能性があるので、表現を見直してください。");
+    if(cd && cd > today) warn(d._uid, "クローズ日が未来です。閉幕予定として載せる場合はその旨が概要で分かるようにしてください。");
+    d.subs.forEach(function(s, i){
+      if(!s.name.trim()) err(d._uid, "子項目 " + (i+1) + " の名前が空です。");
+      if(!s.desc.trim()) err(d._uid, "子項目 " + (i+1) + " の説明が空です。");
+    });
+  });
+  var errTotal = Object.keys(errors).reduce(function(s,k){ return s + errors[k].length; }, 0);
+  var warnTotal = Object.keys(warnings).reduce(function(s,k){ return s + warnings[k].length; }, 0);
+  return {errors:errors, warnings:warnings, errTotal:errTotal, warnTotal:warnTotal};
+}
+
+var toastTimer = null;
+function toast(msg){
+  var el = document.getElementById("toast");
+  el.textContent = msg;
+  el.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(function(){ el.classList.remove("show"); }, 3200);
+}
+
+var draftTimer = null;
+function saveDraft(){
+  clearTimeout(draftTimer);
+  draftTimer = setTimeout(function(){
+    try{
+      localStorage.setItem(DRAFT_KEY, JSON.stringify({savedAt:new Date().toISOString(), data:strip(data)}));
+    }catch(e){}
+  }, 400);
+}
+function checkDraft(){
+  var raw = null;
+  try{ raw = localStorage.getItem(DRAFT_KEY); }catch(e){}
+  if(!raw) return;
+  try{
+    var draft = JSON.parse(raw);
+    if(!draft || !Array.isArray(draft.data)) return;
+    if(JSON.stringify(draft.data) === savedSnapshot) return;
+    var when = new Date(draft.savedAt);
+    document.getElementById("draft-when").textContent =
+      isNaN(when) ? "" : when.toLocaleString("ja-JP");
+    var banner = document.getElementById("draft-banner");
+    banner.classList.add("show");
+    document.getElementById("draft-restore").onclick = function(){
+      data = normalize(clone(draft.data)) || [];
+      selectedUid = data.length ? sortedData()[0]._uid : null;
+      banner.classList.remove("show");
+      renderAll();
+      toast("下書きを復元しました。");
+    };
+    document.getElementById("draft-discard").onclick = function(){
+      try{ localStorage.removeItem(DRAFT_KEY); }catch(e){}
+      banner.classList.remove("show");
+      toast("下書きを破棄しました。");
+    };
+  }catch(e){}
+}
+
+function renderDirty(v){
+  var dirty = isDirty();
+  var el = document.getElementById("dirty");
+  el.classList.toggle("is-dirty", dirty);
+  document.getElementById("dirty-text").textContent = dirty
+    ? "未書き出しの変更があります（下書きは自動保存中）"
+    : "書き出し済みの状態です";
+  var blocked = v.errTotal > 0;
+  ["export-datajs","export-json","export-csv","copy-datajs"].forEach(function(id){
+    document.getElementById(id).disabled = blocked;
+  });
+  document.getElementById("export-note").textContent = blocked
+    ? "エラーが " + v.errTotal + " 件あるため書き出せません。左の一覧の赤い表示を確認してください。"
+    : (v.warnTotal ? "警告 " + v.warnTotal + " 件（書き出しは可能です）" : "エラー・警告はありません");
+}
+function renderList(v){
+  var q = listQuery.trim().toLowerCase();
+  var items = sortedData().filter(function(d){
+    return !q || (d.name + " " + d.area).toLowerCase().indexOf(q) >= 0;
+  });
+  document.getElementById("list-count").textContent = "全" + data.length + "件";
+  var el = document.getElementById("list");
+  if(!items.length){
+    el.innerHTML = '<div class="empty">' + (data.length ? "該当する項目がありません。" : "項目がありません。「新規追加」か「読み込む」から始めてください。") + "</div>";
+    return;
+  }
+  el.innerHTML = items.map(function(d){
+    var flag = v.errors[d._uid] ? '<span class="flag">エラー ' + v.errors[d._uid].length + "件</span> "
+      : v.warnings[d._uid] ? '<span class="flag warn">警告 ' + v.warnings[d._uid].length + "件</span> " : "";
+    return '<button type="button" class="list-item' + (d._uid === selectedUid ? " on" : "") +
+      '" data-uid="' + d._uid + '"><span class="nm">' + esc(d.name || "（名前未入力）") + "</span>" +
+      '<span class="mt">' + flag + esc(d.area) + " ・ " + esc(d.closeDate || "日付未入力") + " クローズ" +
+      (d.subs.length ? " ・ 子項目" + d.subs.length + "件" : "") + "</span></button>";
+  }).join("");
+}
+function healthSection(title, items){
+  if(!items.length) return "";
+  return "<h3>" + title + "（" + items.length + "件）</h3>" + items.map(function(d){
+    return '<button type="button" class="health-item" data-uid="' + d._uid + '"><b>' +
+      esc(d.name || "（名前未入力）") + "</b> — " + esc(d.closeDate || "") + "</button>";
+  }).join("");
+}
+function renderHealth(v){
+  var subsTotal = data.reduce(function(s,d){ return s + d.subs.length; }, 0);
+  var future = data.filter(function(d){ var c = parseDate(d.closeDate); return c && c > today; });
+  var timeWord = data.filter(function(d){
+    var texts = [d.overview].concat(d.subs.map(function(s){ return s.desc; })).join(" ");
+    return TIME_WORDS.some(function(w){ return texts.indexOf(w) >= 0; });
+  });
+  var short = data.filter(function(d){ return d.overview.trim().length > 0 && d.overview.trim().length < 40; });
+  var withErrors = data.filter(function(d){ return v.errors[d._uid]; });
+  var html = '<p class="stats-line">総件数 <b>' + data.length + "件</b> ／ 子項目 合計 <b>" + subsTotal +
+    "件</b><br>エラー <b>" + v.errTotal + "件</b> ／ 警告 <b>" + v.warnTotal + "件</b></p>";
+  html += healthSection("エラーがある項目", withErrors);
+  html += healthSection("未来のクローズ日", future);
+  html += healthSection("時限表現を含む項目", timeWord);
+  html += healthSection("概要が短い項目（40文字未満）", short);
+  if(!withErrors.length && !future.length && !timeWord.length && !short.length){
+    html += '<p class="all-ok">気になる項目はありません。</p>';
+  }
+  document.getElementById("health").innerHTML = html;
+}
+function previewHTML(d){
+  var cd = parseDate(d.closeDate);
+  var n = cd ? Math.round((today - cd) / DAY) : null;
+  var days = n === null ? "—" : n === 0 ? "本日最終日"
+    : n > 0 ? n.toLocaleString() + "<small>日前</small>"
+    : (-n).toLocaleString() + "<small>日後</small>";
+  var sub = n !== null && n > 365 ? "約" + (n/365.25).toFixed(1) + "年前" : "";
+  return '<div class="preview"><h3>プレビュー（公開ページの見え方）</h3><div class="pv-row">' +
+    '<div class="pv-days"><div class="n">' + days + '</div><div class="s">' + sub + "</div></div>" +
+    '<div class="pv-area">' + esc(d.area) + "</div>" +
+    '<div class="pv-name">' + esc(d.name || "（名前未入力）") + "</div>" +
+    '<div class="pv-date">クローズ ' + fmtDate(d.closeDate) + " ・ 開業 " + fmtDate(d.openDate) + "</div>" +
+    '<p class="pv-overview">' + esc(d.overview) + "</p>" +
+    d.subs.map(function(s){
+      return '<div class="pv-sub"><b>' + esc(s.name) + "</b><p>" + esc(s.desc) + "</p></div>";
+    }).join("") + "</div></div>";
+}
+function renderEditor(v){
+  var d = selected();
+  var el = document.getElementById("editor");
+  if(!d){
+    document.getElementById("edit-note").textContent = data.length ? "左の一覧から項目を選んでください。" : "項目がありません。左の「新規追加」から作成してください。";
+    el.innerHTML = "";
+    return;
+  }
+  document.getElementById("edit-note").textContent = "入力すると自動で下書き保存されます。id は公開ページの深いリンク（#id）に使われるので、公開後は変えないでください。";
+  var areas = [];
+  data.forEach(function(x){ if(x.area && areas.indexOf(x.area) < 0) areas.push(x.area); });
+  var errs = v.errors[d._uid] || [], warns = v.warnings[d._uid] || [];
+  var issues = "";
+  if(errs.length) issues += '<div class="issue err"><b>エラー（直すまで書き出せません）</b><ul>' +
+    errs.map(function(m){ return "<li>" + esc(m) + "</li>"; }).join("") + "</ul></div>";
+  if(warns.length) issues += '<div class="issue warn"><b>警告（書き出しは可能）</b><ul>' +
+    warns.map(function(m){ return "<li>" + esc(m) + "</li>"; }).join("") + "</ul></div>";
+
+  el.innerHTML =
+  '<form id="edit-form" autocomplete="off">' +
+    '<div class="field"><label for="f-name">名前</label>' +
+      '<input type="text" id="f-name" data-field="name" value="' + esc(d.name) + '"></div>' +
+    '<div class="grid2">' +
+      '<div class="field"><label for="f-id">id<span class="hint">英小文字・数字・ハイフン</span></label>' +
+        '<input type="text" id="f-id" data-field="id" value="' + esc(d.id) + '" spellcheck="false"></div>' +
+      '<div class="field"><label for="f-area">エリア<span class="hint">既存エリアから選ぶか新規入力</span></label>' +
+        '<input type="text" id="f-area" data-field="area" value="' + esc(d.area) + '" list="area-list">' +
+        '<datalist id="area-list">' + areas.map(function(a){ return '<option value="' + esc(a) + '">'; }).join("") + "</datalist></div>" +
+    "</div>" +
+    '<div class="grid2">' +
+      '<div class="field"><label for="f-open">開業日</label>' +
+        '<input type="date" id="f-open" data-field="openDate" value="' + esc(d.openDate) + '"></div>' +
+      '<div class="field"><label for="f-close">クローズ日</label>' +
+        '<input type="date" id="f-close" data-field="closeDate" value="' + esc(d.closeDate) + '"></div>' +
+    "</div>" +
+    '<div class="field"><label for="f-announce">運営終了発表日<span class="hint">最終公演日と発表日がずれる場合のみ</span></label>' +
+      '<input type="date" id="f-announce" data-field="announcementDate" value="' + esc(d.announcementDate || "") + '"></div>' +
+    '<div class="grid2">' +
+      '<div class="field"><label for="f-linkurl">外部リンクURL<span class="hint">Wikipediaなど。空欄なら表示されません</span></label>' +
+        '<input type="url" id="f-linkurl" data-field="linkUrl" value="' + esc(d.linkUrl || "") + '" placeholder="https://ja.wikipedia.org/wiki/..." spellcheck="false"></div>' +
+      '<div class="field"><label for="f-linklabel">外部リンクの表示名<span class="hint">空欄なら「参考リンク」</span></label>' +
+        '<input type="text" id="f-linklabel" data-field="linkLabel" value="' + esc(d.linkLabel || "") + '" placeholder="Wikipediaで見る"></div>' +
+    "</div>" +
+    '<div class="field"><label for="f-overview">概要</label>' +
+      '<textarea id="f-overview" data-field="overview">' + esc(d.overview) + "</textarea>" +
+      '<div class="char-count" id="overview-count">' + d.overview.length + "文字</div></div>" +
+    '<div class="subs-head"><h3>子項目（' + d.subs.length + '件）</h3>' +
+      '<button class="btn" type="button" id="add-sub">＋ 子項目を追加</button></div>' +
+    '<p class="sub-note" style="font-size:12.5px;color:var(--muted)">ゾーンの中にあったアトラクションなど、まとめて記録したいものがある場合に使います。</p>' +
+    d.subs.map(function(s, i){
+      return '<div class="sub-edit" data-sub="' + i + '">' +
+        '<div class="sub-top"><span class="no">子項目 ' + (i+1) + "</span>" +
+          '<button class="icon-btn" type="button" data-sub-up="' + i + '" aria-label="上へ移動"' + (i === 0 ? " disabled" : "") + ">&#8593;</button>" +
+          '<button class="icon-btn" type="button" data-sub-down="' + i + '" aria-label="下へ移動"' + (i === d.subs.length-1 ? " disabled" : "") + ">&#8595;</button>" +
+          '<button class="icon-btn del" type="button" data-sub-del="' + i + '" aria-label="子項目を削除">&#215;</button></div>' +
+        '<div class="field"><label>名前</label>' +
+          '<input type="text" data-sub-field="name" data-sub-index="' + i + '" value="' + esc(s.name) + '"></div>' +
+        '<div class="field" style="margin-bottom:0"><label>説明</label>' +
+          '<textarea data-sub-field="desc" data-sub-index="' + i + '">' + esc(s.desc) + "</textarea></div>" +
+      "</div>";
+    }).join("") +
+    (issues ? '<div class="issues">' + issues + "</div>" : "") +
+    '<div class="form-actions">' +
+      '<button class="btn" type="button" id="duplicate">この項目を複製</button>' +
+      '<button class="btn danger" type="button" id="delete">この項目を削除</button>' +
+    "</div>" +
+  "</form>" + previewHTML(d);
+
+  el.querySelectorAll("[data-field]").forEach(function(input){
+    input.addEventListener("input", function(){
+      d[input.getAttribute("data-field")] = input.value;
+      if(input.id === "f-overview"){
+        document.getElementById("overview-count").textContent = input.value.length + "文字";
+      }
+      onChange(false);
+    });
+    input.addEventListener("change", function(){ renderAll(); });
+  });
+  el.querySelectorAll("[data-sub-field]").forEach(function(input){
+    input.addEventListener("input", function(){
+      var i = +input.getAttribute("data-sub-index");
+      d.subs[i][input.getAttribute("data-sub-field")] = input.value;
+      onChange(false);
+    });
+    input.addEventListener("change", function(){ renderAll(); });
+  });
+  document.getElementById("add-sub").onclick = function(){
+    d.subs.push({name:"", desc:""});
+    onChange(true);
+  };
+  el.querySelectorAll("[data-sub-del]").forEach(function(btn){
+    btn.onclick = function(){
+      var i = +btn.getAttribute("data-sub-del");
+      if(!confirm("子項目「" + (d.subs[i].name || (i+1) + "件目") + "」を削除しますか？")) return;
+      d.subs.splice(i, 1);
+      onChange(true);
+    };
+  });
+  el.querySelectorAll("[data-sub-up]").forEach(function(btn){
+    btn.onclick = function(){
+      var i = +btn.getAttribute("data-sub-up");
+      if(i <= 0) return;
+      var t = d.subs[i-1]; d.subs[i-1] = d.subs[i]; d.subs[i] = t;
+      onChange(true);
+    };
+  });
+  el.querySelectorAll("[data-sub-down]").forEach(function(btn){
+    btn.onclick = function(){
+      var i = +btn.getAttribute("data-sub-down");
+      if(i >= d.subs.length - 1) return;
+      var t = d.subs[i+1]; d.subs[i+1] = d.subs[i]; d.subs[i] = t;
+      onChange(true);
+    };
+  });
+  document.getElementById("duplicate").onclick = function(){
+    var copy = clone(strip([d])[0]);
+    copy.id = uniqueId(copy.id ? copy.id + "-copy" : "new-item");
+    copy.name = copy.name + "（複製）";
+    var nd = normalize([copy])[0];
+    data.push(nd);
+    selectedUid = nd._uid;
+    onChange(true);
+    toast("複製しました。id と名前を確認してください。");
+  };
+  document.getElementById("delete").onclick = function(){
+    if(!confirm("「" + (d.name || "名前未入力") + "」を削除しますか？この操作は書き出し前なら下書きから戻せます。")) return;
+    data = data.filter(function(x){ return x._uid !== d._uid; });
+    selectedUid = data.length ? sortedData()[0]._uid : null;
+    onChange(true);
+    toast("削除しました。");
+  };
+}
+function uniqueId(base){
+  var ids = data.map(function(d){ return d.id; });
+  if(ids.indexOf(base) < 0) return base;
+  var i = 2;
+  while(ids.indexOf(base + "-" + i) >= 0) i++;
+  return base + "-" + i;
+}
+function renderAll(){
+  var v = validate();
+  renderDirty(v);
+  renderList(v);
+  renderHealth(v);
+  renderEditor(v);
+}
+function onChange(rerenderEditor){
+  saveDraft();
+  var v = validate();
+  renderDirty(v);
+  renderList(v);
+  renderHealth(v);
+  if(rerenderEditor) renderEditor(v);
+  else {
+    var d = selected();
+    var pv = document.querySelector(".preview");
+    if(d && pv){
+      var tmp = document.createElement("div");
+      tmp.innerHTML = previewHTML(d);
+      pv.replaceWith(tmp.firstChild);
+    }
+  }
+}
+
+function download(filename, text, type){
+  var blob = new Blob([text], {type:type || "text/plain;charset=utf-8"});
+  var url = URL.createObjectURL(blob);
+  var a = document.createElement("a");
+  a.href = url; a.download = filename;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(function(){ URL.revokeObjectURL(url); }, 2000);
+}
+function markExported(msg){
+  savedSnapshot = JSON.stringify(strip(data));
+  saveDraft();
+  renderDirty(validate());
+  toast(msg);
+}
+document.getElementById("export-datajs").onclick = function(){
+  download("data.js", serializeDataJs(data), "text/javascript;charset=utf-8");
+  markExported("data.js をダウンロードしました。GitHub の data.js と置き換えてください。");
+};
+document.getElementById("export-json").onclick = function(){
+  download("usjclosed-data.json", JSON.stringify(strip(data), null, 2) + "\n", "application/json;charset=utf-8");
+  toast("JSON をダウンロードしました。");
+};
+document.getElementById("export-csv").onclick = function(){
+  function cell(s){ return '"' + String(s == null ? "" : s).replace(/"/g, '""') + '"'; }
+  var rows = [["id","name","area","openDate","closeDate","announcementDate","linkUrl","linkLabel","overview","subsCount","subs"].join(",")];
+  sortedData().forEach(function(d){
+    rows.push([d.id, d.name, d.area, d.openDate, d.closeDate, d.announcementDate || "", d.linkUrl || "", d.linkLabel || "", d.overview, d.subs.length,
+      d.subs.map(function(s){ return s.name + ": " + s.desc; }).join(" | ")]
+      .map(cell).join(","));
+  });
+  download("usjclosed-data.csv", "\uFEFF" + rows.join("\r\n") + "\r\n", "text/csv;charset=utf-8");
+  toast("CSV をダウンロードしました。");
+};
+document.getElementById("copy-datajs").onclick = function(){
+  var text = serializeDataJs(data);
+  function done(){ markExported("data.js の内容をコピーしました。GitHub の data.js に貼り付けてください。"); }
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).then(done, function(){ fallbackCopy(text); done(); });
+  } else { fallbackCopy(text); done(); }
+};
+function fallbackCopy(text){
+  var ta = document.createElement("textarea");
+  ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0";
+  document.body.appendChild(ta); ta.select();
+  try{ document.execCommand("copy"); }catch(e){}
+  ta.remove();
+}
+function parseImport(text){
+  var t = String(text).trim();
+  var m = /^window\.USJ_DATA\s*=\s*/.exec(t);
+  if(m) t = t.slice(m[0].length).replace(/;\s*$/, "");
+  var parsed = JSON.parse(t);
+  if(parsed && !Array.isArray(parsed) && Array.isArray(parsed.data)) parsed = parsed.data;
+  if(!Array.isArray(parsed)) throw new Error("配列形式ではありません");
+  return parsed;
+}
+var fileInput = document.getElementById("import-file");
+document.getElementById("import-btn").onclick = function(){ fileInput.click(); };
+fileInput.addEventListener("change", function(){
+  var file = fileInput.files && fileInput.files[0];
+  fileInput.value = "";
+  if(!file) return;
+  var reader = new FileReader();
+  reader.onload = function(){
+    try{
+      var imported = normalize(clone(parseImport(String(reader.result))));
+      if(!imported) throw new Error("読み取れませんでした");
+      if(data.length && !confirm(file.name + "（" + imported.length + "件）を読み込みます。現在の編集内容は置き換わります。よろしいですか？")) return;
+      data = imported;
+      selectedUid = data.length ? sortedData()[0]._uid : null;
+      savedSnapshot = JSON.stringify(strip(data));
+      document.getElementById("nodata-banner").classList.remove("show");
+      saveDraft();
+      renderAll();
+      toast(file.name + " を読み込みました（" + data.length + "件）。");
+    }catch(e){
+      alert("読み込めませんでした。data.js（window.USJ_DATA = [...] 形式）か JSON 配列のファイルを選んでください。\n" + e.message);
+    }
+  };
+  reader.readAsText(file);
+});
+
+document.getElementById("list-q").addEventListener("input", function(ev){
+  listQuery = ev.target.value;
+  renderList(validate());
+});
+function selectFromEvent(ev){
+  var btn = ev.target.closest("[data-uid]");
+  if(!btn) return;
+  selectedUid = +btn.getAttribute("data-uid");
+  renderAll();
+  if(window.innerWidth <= 860){
+    document.getElementById("edit-title").scrollIntoView({behavior:"smooth", block:"start"});
+  }
+}
+document.getElementById("list").addEventListener("click", selectFromEvent);
+document.getElementById("health").addEventListener("click", selectFromEvent);
+document.getElementById("add-new").onclick = function(){
+  var nd = normalize([{id:uniqueId("new-item"), name:"", area:"", openDate:"", closeDate:"", overview:"", subs:[]}])[0];
+  data.push(nd);
+  selectedUid = nd._uid;
+  listQuery = "";
+  document.getElementById("list-q").value = "";
+  onChange(true);
+  var nameInput = document.getElementById("f-name");
+  if(nameInput) nameInput.focus();
+};
+window.addEventListener("beforeunload", function(ev){
+  if(isDirty()){ ev.preventDefault(); ev.returnValue = ""; }
+});
+
+if(!hasDataJs) document.getElementById("nodata-banner").classList.add("show");
+renderAll();
+checkDraft();
+})();
+</script>
+</body>
+</html>
