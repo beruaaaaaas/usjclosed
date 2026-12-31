@@ -199,12 +199,12 @@ button{font:inherit;color:inherit;background:none;border:none;cursor:pointer}
 .article-head{width:100%;text-align:left;display:block}
 .article h3{font-family:var(--mincho);font-weight:700;font-size:clamp(21px,3.4vw,27px);line-height:1.55;letter-spacing:.02em}
 .article-head:hover h3{color:var(--accent)}
-.article .dateline{font-family:var(--mono);font-size:11.5px;letter-spacing:.1em;color:var(--muted);margin:10px 0}
-.article .excerpt{font-size:14px;line-height:1.95;color:#33362f;text-align:justify}
+.article .dateline{display:block;font-family:var(--mono);font-size:11.5px;letter-spacing:.1em;color:var(--muted);margin:10px 0}
+.article .excerpt{display:block;font-size:14px;line-height:1.95;color:#33362f;text-align:justify}
 .article .art-foot{display:flex;align-items:baseline;justify-content:space-between;gap:14px;margin-top:14px}
-.article .elapsed{font-family:var(--mono);font-size:15px;font-weight:700}
+.article .elapsed{font-family:var(--mono);font-size:15px;font-weight:700;white-space:nowrap}
 .article .elapsed small{color:var(--accent);font-size:11.5px;margin-left:3px}
-.article .elapsed .sub{font-weight:400;color:var(--muted);font-size:11.5px;margin-left:8px}
+.article .elapsed .sub{font-weight:400;color:var(--muted);font-size:11.5px;margin-left:8px;white-space:nowrap}
 .article .toggle-label{font-size:12.5px;letter-spacing:.14em;color:var(--accent);white-space:nowrap}
 .article .toggle-label .chev{display:inline-block;transition:transform .25s}
 .article.open .toggle-label .chev{transform:rotate(180deg)}
@@ -1047,7 +1047,7 @@ function sorted(list){
   }
   return arr;
 }
-function detailHTML(d){
+function detailHTML(d, omitOverview){
   var subs = d.subs || [];
   var subsHTML = subs.length ?
     '<div class="subs"><h4>含まれていたアトラクション（' + subs.length + '件）</h4><div class="subs-grid">' +
@@ -1064,7 +1064,7 @@ function detailHTML(d){
       "<span>エリア<b>" + esc(d.area) + "</b></span>" +
       (d.announcementDate ? "<span>運営終了発表日<b>" + fmtDate(d.announcementDate) + "</b></span>" : "") +
     "</div>" +
-    '<p class="overview">' + esc(d.overview) + "</p>" + subsHTML +
+    (omitOverview ? "" : '<p class="overview">' + esc(d.overview) + "</p>") + subsHTML +
     (d.linkUrl ? '<a class="external-link" href="' + esc(d.linkUrl) + '" target="_blank" rel="noopener noreferrer">' +
       esc(d.linkLabel || "参考リンク") + ' &#8599;</a>' : "") + '</div>';
 }
@@ -1074,7 +1074,7 @@ function articleHTML(d){
   var oy = d.openDate ? String(d.openDate).slice(0,4) : "";
   var cy = d.closeDate ? String(d.closeDate).slice(0,4) : "";
   var excerpt = String(d.overview || "");
-  if(excerpt.length > 110) excerpt = excerpt.slice(0, 110) + "……";
+  if(!open && excerpt.length > 110) excerpt = excerpt.slice(0, 110) + "……";
   return '<article class="article' + (open ? " open" : "") + '" id="item-' + esc(d.id) + '">' +
     '<p class="kicker">' + esc(d.area) + " ― " + oy + "〜" + cy + "年</p>" +
     '<button type="button" class="article-head" data-toggle="' + esc(d.id) +
@@ -1086,7 +1086,7 @@ function articleHTML(d){
         '<span class="sub">' + e.sub + "</span></span>" +
         '<span class="toggle-label">' + (open ? "閉じる" : "本文を読む") +
         ' <span class="chev" aria-hidden="true">&#9662;</span></span></span>' +
-    "</button>" + detailHTML(d) + "</article>";
+    "</button>" + detailHTML(d, true) + "</article>";
 }
 function listRowHTML(d){
   var e = elapsedLabel(d);
