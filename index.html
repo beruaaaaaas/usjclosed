@@ -805,11 +805,11 @@ if(!Array.isArray(window.USJ_DATA)){ window.USJ_DATA_FALLBACK = true; window.USJ
 var DATA = Array.isArray(window.USJ_DATA) ? window.USJ_DATA : [];
 var DAY = 86400000;
 function parseDate(s){
-  if(!s) return null;
-  var p = String(s).split("-");
-  if(p.length !== 3) return null;
-  var d = new Date(+p[0], +p[1]-1, +p[2]);
-  return isNaN(d) ? null : d;
+  var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(s || ""));
+  if(!m) return null;
+  var d = new Date(+m[1], +m[2]-1, +m[3]);
+  if(d.getFullYear() !== +m[1] || d.getMonth() !== +m[2]-1 || d.getDate() !== +m[3]) return null;
+  return d;
 }
 var now = new Date();
 var today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
@@ -831,13 +831,20 @@ function durationDays(d){
   var a = parseDate(d.openDate), b = parseDate(d.closeDate);
   return (a && b) ? Math.round((b - a) / DAY) : null;
 }
-function durationLabel(days){
-  if(days == null) return "—";
-  if(days < 31) return days + "日間";
-  var y = Math.floor(days / 365.25);
-  var m = Math.floor((days - y * 365.25) / 30.44);
-  if(y === 0) return "約" + m + "か月間";
-  return "約" + y + "年" + (m ? m + "か月" : "") + "間";
+function durationLabel(entry){
+  var a = parseDate(entry.openDate), b = parseDate(entry.closeDate);
+  if(!a || !b || b < a) return "—";
+  var days = Math.round((b - a) / DAY);
+  var y = b.getFullYear() - a.getFullYear();
+  var m = b.getMonth() - a.getMonth();
+  if(b.getDate() < a.getDate()) m--;
+  if(m < 0){ y--; m += 12; }
+  if(y === 0 && m === 0) return days + "日間";
+  var anchor = new Date(a.getFullYear() + y, a.getMonth() + m, 1);
+  var lastDay = new Date(anchor.getFullYear(), anchor.getMonth() + 1, 0).getDate();
+  anchor.setDate(Math.min(a.getDate(), lastDay));
+  var rest = Math.round((b - anchor) / DAY);
+  return (rest > 0 ? "約" : "") + (y ? y + "年" : "") + (m ? m + "か月" : "") + "間";
 }
 function elapsedLabel(d){
   var n = daysSince(d.closeDate);
@@ -933,7 +940,7 @@ function buildFront(){
     document.getElementById("lead").innerHTML =
       '<p class="kicker">一面トップ ― 直近の閉幕</p>' +
       "<h2>" + headline + "</h2>" +
-      '<p class="subhead">' + esc(lead.area) + "、" + durationLabel(durationDays(lead)) + "の運営に幕</p>" +
+      '<p class="subhead">' + esc(lead.area) + "、" + durationLabel(lead) + "の運営に幕</p>" +
       '<p class="byline">開業 ' + fmtDate(lead.openDate) + " ／ クローズ " + fmtDate(lead.closeDate) +
       " ／ 経過 " + (n === 0 ? "本日" : n.toLocaleString() + "日") + "</p>" +
       '<div class="body">' + esc(lead.overview) + "</div>" +
@@ -1052,7 +1059,7 @@ function detailHTML(d){
     '<div class="detail-meta">' +
       "<span>開業日<b>" + fmtDate(d.openDate) + "</b></span>" +
       "<span>クローズ日<b>" + fmtDate(d.closeDate) + "</b></span>" +
-      "<span>運営期間<b>" + durationLabel(durationDays(d)) +
+      "<span>運営期間<b>" + durationLabel(d) +
         (durationDays(d) != null ? "（" + durationDays(d).toLocaleString() + "日）" : "") + "</b></span>" +
       "<span>エリア<b>" + esc(d.area) + "</b></span>" +
       (d.announcementDate ? "<span>運営終了発表日<b>" + fmtDate(d.announcementDate) + "</b></span>" : "") +
@@ -1064,8 +1071,8 @@ function detailHTML(d){
 function articleHTML(d){
   var e = elapsedLabel(d);
   var open = !!openIds[d.id];
-  var oy = d.openDate ? d.openDate.slice(0,4) : "";
-  var cy = d.closeDate ? d.closeDate.slice(0,4) : "";
+  var oy = d.openDate ? String(d.openDate).slice(0,4) : "";
+  var cy = d.closeDate ? String(d.closeDate).slice(0,4) : "";
   var excerpt = String(d.overview || "");
   if(excerpt.length > 110) excerpt = excerpt.slice(0, 110) + "……";
   return '<article class="article' + (open ? " open" : "") + '" id="item-' + esc(d.id) + '">' +
@@ -1073,8 +1080,8 @@ function articleHTML(d){
     '<button type="button" class="article-head" data-toggle="' + esc(d.id) +
       '" aria-expanded="' + open + '" aria-controls="detail-' + esc(d.id) + '">' +
       "<h3>" + esc(d.name) + "</h3>" +
-      '<span class="dateline">' + fmtDate(d.closeDate) + " クローズ ／ 運営 " + durationLabel(durationDays(d)) + "</span>" +
-      (open ? "" : '<span class="excerpt">' + esc(excerpt) + "</span>") +
+      '<span class="dateline">' + fmtDate(d.closeDate) + " クローズ ／ 運営 " + durationLabel(d) + "</span>" +
+      '<span class="excerpt">' + esc(excerpt) + "</span>" +
       '<span class="art-foot"><span class="elapsed">' + e.big +
         '<span class="sub">' + e.sub + "</span></span>" +
         '<span class="toggle-label">' + (open ? "閉じる" : "本文を読む") +
@@ -1084,7 +1091,7 @@ function articleHTML(d){
 function listRowHTML(d){
   var e = elapsedLabel(d);
   var open = !!openIds[d.id];
-  var cy = d.closeDate ? d.closeDate.slice(0,4) : "—";
+  var cy = d.closeDate ? String(d.closeDate).slice(0,4) : "—";
   return '<article class="list-row' + (open ? " open" : "") + '" id="item-' + esc(d.id) + '">' +
     '<button type="button" class="list-head" data-toggle="' + esc(d.id) +
       '" aria-expanded="' + open + '" aria-controls="detail-' + esc(d.id) + '">' +
